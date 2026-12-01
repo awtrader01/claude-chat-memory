@@ -35,5 +35,15 @@ if (-not $Uninstall) {
 }
 [IO.File]::WriteAllText($target, $text + "`n", $utf8)
 
-if ($Uninstall) { Write-Host "Removed the memory block from $target" }
-else { Write-Host "Installed ($Lang) into $target. Backup of the old file: $target.bak" }
+# slash commands /remember and /recall
+foreach ($s in "remember", "recall") {
+  $dst = Join-Path $dir "skills\$s"
+  if ($Uninstall) { if (Test-Path $dst) { Remove-Item -Recurse -Force $dst } }
+  else {
+    New-Item -ItemType Directory -Force $dst | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot "skills\$s\SKILL.md") $dst -Force
+  }
+}
+
+if ($Uninstall) { Write-Host "Removed the memory block from $target and the /remember, /recall skills" }
+else { Write-Host "Installed ($Lang) into $target (backup: CLAUDE.md.bak) and the /remember, /recall skills" }

@@ -40,8 +40,18 @@ if [ "$uninstall" -eq 0 ]; then
 fi
 mv "$tmp" "$target"
 
+# slash commands /remember and /recall
+for s in remember recall; do
+  if [ "$uninstall" -eq 1 ]; then
+    rm -rf "$dir/skills/$s"
+  else
+    mkdir -p "$dir/skills/$s"
+    cp "$here/skills/$s/SKILL.md" "$dir/skills/$s/"
+  fi
+done
+
 if [ "$uninstall" -eq 1 ]; then
-  echo "Removed the memory block from $target"
+  echo "Removed the memory block from $target and the /remember, /recall skills"
 else
-  echo "Installed ($lang) into $target. Backup of the old file: $target.bak"
+  echo "Installed ($lang) into $target (backup: CLAUDE.md.bak) and the /remember, /recall skills"
 fi

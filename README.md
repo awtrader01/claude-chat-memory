@@ -49,8 +49,13 @@ claude:  We stopped at the alert bot: retry logic fixed and deployed, /help is n
   sentence where you stopped and carries on. If the new task is unrelated, the note just stays in
   the background.
 
+| Command | Same as |
+|---|---|
+| `/remember` | ending a message with `+m` / "remember chat" |
+| `/recall` | "recall chat": read the note now, at any point of a chat |
+
 There is no code to run: the behaviour is a block of rules in your global `CLAUDE.md`, which Claude
-Code loads into every session.
+Code loads into every session, plus the two slash commands as skills.
 
 ### Why not just Claude Code's built-in memory?
 
@@ -83,8 +88,10 @@ cd claude-chat-memory
 ```
 
 The installer appends the rules to `~/.claude/CLAUDE.md` (or `$CLAUDE_CONFIG_DIR/CLAUDE.md`) between
-two marker comments and keeps a `.bak` copy. Running it again replaces the block instead of adding a
-second one; `-Uninstall` / `--uninstall` removes it and leaves the rest of your file as it was.
+two marker comments, keeps a `.bak` copy, and puts the `/remember` and `/recall` skills into
+`~/.claude/skills/`. Running it again replaces the block instead of adding a second one;
+`-Uninstall` / `--uninstall` removes the block and the skills and leaves the rest of your file as it
+was.
 
 Prefer to do it by hand? Copy [`claude/memory-rules.en.md`](claude/memory-rules.en.md) into your
 `CLAUDE.md`. Change `+m` to any trigger you like.
@@ -96,10 +103,10 @@ An example of a good note: [`templates/chat-memory.example.md`](templates/chat-m
 
 ## Related
 
-- [gemini-task-memory](https://github.com/awtrader01/gemini-task-memory) — the Gemini side of the
-  same idea: `GEMINI.md` rules, `STATUS.md` progress and `NOTES.md` memos for Gemini as a worker.
+- [gemini-chat-memory](https://github.com/awtrader01/gemini-chat-memory) — the same memory for
+  Gemini: Antigravity (app and `agy` CLI) and Gemini CLI, same triggers, same file format.
 - [claude-gemini-helper](https://github.com/awtrader01/claude-gemini-helper) — Claude Code hands
-  routine work to Gemini and reviews the result.
+  routine work to Gemini and reviews the result; Gemini's task memory for that setup lives there.
 
 ## License
 

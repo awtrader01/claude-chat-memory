@@ -1,0 +1,15 @@
+---
+name: remember
+description: Save where we stopped to the chat memory file (.claude/chat-memory.md), the same as ending a message with +m / +з or saying "remember chat".
+disable-model-invocation: true
+---
+
+# remember
+
+1. If the message also contains a task, do the task first.
+2. Overwrite the chat memory file: `.claude/chat-memory.md` in the project folder, or
+   `~/.claude/chat-memory.md` when the session has no project folder.
+3. Up to ~30 lines, in the user's language, with these sections: goal, what is done, current state,
+   decisions and why, key files, open questions, next step. Keep only what is true now: delete stale
+   lines, never append a history log.
+4. Reply with one line: "Remembered" (in Russian: «Запомнил»).
