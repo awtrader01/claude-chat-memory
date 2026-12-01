@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Installs the "memory between chats" rules into your global Claude Code instructions
+# (~/.claude/CLAUDE.md). Safe to run again: the block between the markers is replaced, not duplicated.
+#
+#   ./install.sh              # English rules (trigger: +m / "remember chat")
+#   ./install.sh ru           # Russian rules (trigger: +з / «запомни чат»)
+#   ./install.sh --uninstall  # remove the block
+set -euo pipefail
+
+lang="en"
+uninstall=0
+case "${1:-}" in
+  ru|en) lang="$1" ;;
+  --uninstall) uninstall=1 ;;
+  "") ;;
+  *) echo "usage: $0 [en|ru|--uninstall]" >&2; exit 1 ;;
+esac
+
+here="$(cd "$(dirname "$0")" && pwd)"
+start="<!-- claude-chat-memory:start -->"
+end="<!-- claude-chat-memory:end -->"
+# Claude Code reads its config from CLAUDE_CONFIG_DIR when that is set, else from ~/.claude
+dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+target="$dir/CLAUDE.md"
+mkdir -p "$dir"
+touch "$target"
+cp "$target" "$target.bak"
+
+# drop an earlier copy of the block, if any, and trailing blank lines
+tmp="$(mktemp)"
+awk -v s="$start" -v e="$end" '
+  $0 == s { skip = 1; next }
+  $0 == e { skip = 0; next }
+  !skip   { print }
+' "$target" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "$tmp"
+
+if [ "$uninstall" -eq 0 ]; then
+  [ -s "$tmp" ] && printf '\n' >> "$tmp"
+  { echo "$start"; cat "$here/claude/memory-rules.$lang.md"; echo "$end"; } >> "$tmp"
+fi
+mv "$tmp" "$target"
+
+if [ "$uninstall" -eq 1 ]; then
+  echo "Removed the memory block from $target"
+else
+  echo "Installed ($lang) into $target. Backup of the old file: $target.bak"
+fi
