@@ -5,7 +5,6 @@
 **Carry the thread across `/clear` in Claude Code: one short file, two words to save, zero words to restore.**
 
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-ready-D97757)
-![Gemini](https://img.shields.io/badge/Gemini%20%2F%20Antigravity-GEMINI.md-4285F4)
 ![No code](https://img.shields.io/badge/runtime-none%2C%20just%20rules-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -95,26 +94,12 @@ commits.
 
 An example of a good note: [`templates/chat-memory.example.md`](templates/chat-memory.example.md).
 
-## The Gemini side
+## Related
 
-If you also hand work to Gemini (Antigravity CLI / Gemini CLI), the same idea applies, with files
-the CLI loads by itself instead of a long conversation:
-
-| File | Role |
-|---|---|
-| [`gemini/GEMINI.md`](gemini/GEMINI.md) | Rules for every job, put it in the root of Gemini's work folder: stay in the task folder, no exploring, work in stages, short replies |
-| [`gemini/project-GEMINI.example.md`](gemini/project-GEMINI.example.md) | Short project context (≤40 lines), one per project subfolder |
-| [`gemini/STATUS.example.md`](gemini/STATUS.example.md) | Written by Gemini after every stage: a stopped job can be resumed by a **fresh** conversation that reads it |
-
-Why fresh conversations: every message in an agy / Gemini CLI conversation re-sends its whole
-history, so a conversation that once looked at a video or big files gets very expensive. A new
-conversation plus `STATUS.md` (or a `NOTES.md` memo of up to ~30 lines) costs a few hundred tokens.
-
-Note: Gemini CLI and Antigravity look for `GEMINI.md` from the current folder up to the git root, so
-make the work folder a git repository (`git init`) or the root file will not load.
-
-The full Claude ↔ Gemini setup (MCP server, delegation rules, on/off switch) lives in
-[claude-gemini-helper](https://github.com/awtrader01/claude-gemini-helper).
+- [gemini-task-memory](https://github.com/awtrader01/gemini-task-memory) — the Gemini side of the
+  same idea: `GEMINI.md` rules, `STATUS.md` progress and `NOTES.md` memos for Gemini as a worker.
+- [claude-gemini-helper](https://github.com/awtrader01/claude-gemini-helper) — Claude Code hands
+  routine work to Gemini and reviews the result.
 
 ## License
 

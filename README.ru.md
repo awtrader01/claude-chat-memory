@@ -5,7 +5,6 @@
 **Нить разговора переживает `/clear` в Claude Code: один короткий файл, два символа чтобы сохранить, ноль — чтобы вспомнить.**
 
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-ready-D97757)
-![Gemini](https://img.shields.io/badge/Gemini%20%2F%20Antigravity-GEMINI.md-4285F4)
 ![No code](https://img.shields.io/badge/runtime-нет%2C%20только%20правила-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -94,26 +93,12 @@ cd claude-chat-memory
 
 Пример хорошей записки: [`templates/chat-memory.example.md`](templates/chat-memory.example.md).
 
-## Сторона Gemini
+## Связанные проекты
 
-Если вы тоже отдаёте работу Gemini (Antigravity CLI / Gemini CLI), идея та же, только вместо
-длинного разговора — файлы, которые CLI подгружает сам:
-
-| Файл | Роль |
-|---|---|
-| [`gemini/GEMINI.md`](gemini/GEMINI.md) | Правила для каждой задачи, кладётся в корень рабочей папки Gemini: только своя папка, без разведки, работа этапами, короткие ответы |
-| [`gemini/project-GEMINI.example.md`](gemini/project-GEMINI.example.md) | Короткий контекст проекта (≤40 строк), по одному на подпапку проекта |
-| [`gemini/STATUS.example.md`](gemini/STATUS.example.md) | Gemini пишет его после каждого этапа: остановленную задачу продолжает **новый** разговор, прочитав его |
-
-Почему новый разговор: каждое сообщение в разговоре agy / Gemini CLI пересылает всю его историю, и
-разговор, который когда-то смотрел видео или большие файлы, становится очень дорогим. Новый разговор
-плюс `STATUS.md` (или записка `NOTES.md` до ~30 строк) стоит несколько сотен токенов.
-
-Важно: Gemini CLI и Antigravity ищут `GEMINI.md` от текущей папки вверх до корня git-репозитория,
-поэтому сделайте рабочую папку репозиторием (`git init`), иначе корневой файл не подгрузится.
-
-Полная связка Claude ↔ Gemini (MCP-сервер, правила делегирования, выключатель) —
-в [claude-gemini-helper](https://github.com/awtrader01/claude-gemini-helper).
+- [gemini-task-memory](https://github.com/awtrader01/gemini-task-memory) — та же идея для Gemini:
+  правила `GEMINI.md`, прогресс в `STATUS.md` и записки `NOTES.md` для Gemini-исполнителя.
+- [claude-gemini-helper](https://github.com/awtrader01/claude-gemini-helper) — Claude Code отдаёт
+  рутину Gemini и проверяет результат.
 
 ## Лицензия
 
