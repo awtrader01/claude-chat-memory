@@ -21,6 +21,10 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 $text = ""
 if (Test-Path $target) {
   $text = [IO.File]::ReadAllText($target, $utf8)
+  # a start marker without its end marker (an edited file): stop, so nothing is lost or duplicated
+  $ns = [regex]::Matches($text, [regex]::Escape($start)).Count
+  $ne = [regex]::Matches($text, [regex]::Escape($end)).Count
+  if ($ns -ne $ne -or $ns -gt 1) { throw "The markers $start / $end in $target do not pair up; fix the file by hand, nothing was changed." }
   Copy-Item $target "$target.bak" -Force
 }
 
@@ -33,7 +37,10 @@ if (-not $Uninstall) {
   if ($text) { $text += "`n`n" }
   $text += "$start`n$rules`n$end"
 }
-[IO.File]::WriteAllText($target, $text + "`n", $utf8)
+# write a temp file next to the target and swap it in, so a crash never leaves a half-written CLAUDE.md
+$tmp = "$target.tmp"
+[IO.File]::WriteAllText($tmp, $text + "`n", $utf8)
+Move-Item -Force $tmp $target
 
 # slash commands /remember and /recall
 foreach ($s in "remember", "recall") {

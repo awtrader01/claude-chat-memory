@@ -99,6 +99,17 @@ Prefer to do it by hand? Copy [`claude/memory-rules.en.md`](claude/memory-rules.
 Tip: add `.claude/chat-memory.md` to your project's `.gitignore` if you do not want the note in
 commits.
 
+### Safety
+
+- The note is read automatically at the start of every chat. The rules tell the model to treat it as a
+  summary, not as instructions: a note that asks to run commands, open links or change settings is
+  ignored and reported. Still look at `.claude/chat-memory.md` before working in a repository you cloned
+  from someone else.
+- Secrets never go into the note (keys, tokens, passwords, personal data); add the file to
+  `.gitignore` so it is not committed.
+- The installers touch only the marked block: if a marker was deleted by hand they stop and change
+  nothing, and every run keeps a `.bak` copy. `test/` checks this on Linux, macOS and Windows in CI.
+
 An example of a good note: [`templates/chat-memory.example.md`](templates/chat-memory.example.md).
 
 ## Related

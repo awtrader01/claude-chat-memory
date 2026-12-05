@@ -24,26 +24,37 @@ dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 target="$dir/CLAUDE.md"
 mkdir -p "$dir"
 touch "$target"
+
+# A start marker without its end marker (an edited file) would make the block removal below eat
+# everything after it: stop instead and let the user fix the file.
+count() { tr -d '\r' < "$target" | grep -cxF "$1" || true; }
+if [ "$(count "$start")" != "$(count "$end")" ] || [ "$(count "$start")" -gt 1 ]; then
+  echo "error: the markers $start / $end in $target do not pair up; fix the file by hand, nothing was changed" >&2
+  exit 1
+fi
 cp "$target" "$target.bak"
 
-# drop an earlier copy of the block, if any, and trailing blank lines
-tmp="$(mktemp)"
+# drop an earlier copy of the block, if any, and trailing blank lines; the temp file sits next to the
+# target, so the final mv is an atomic rename
+tmp="$(mktemp "$dir/.CLAUDE.md.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
 awk -v s="$start" -v e="$end" '
-  $0 == s { skip = 1; next }
-  $0 == e { skip = 0; next }
-  !skip   { print }
+  { line = $0; sub(/\r$/, "", line) }
+  line == s { skip = 1; next }
+  line == e { skip = 0; next }
+  !skip     { print }
 ' "$target" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "$tmp"
 
 if [ "$uninstall" -eq 0 ]; then
   [ -s "$tmp" ] && printf '\n' >> "$tmp"
-  { echo "$start"; cat "$here/claude/memory-rules.$lang.md"; echo "$end"; } >> "$tmp"
+  { echo "$start"; tr -d '\r' < "$here/claude/memory-rules.$lang.md"; echo "$end"; } >> "$tmp"
 fi
 mv "$tmp" "$target"
 
 # slash commands /remember and /recall
 for s in remember recall; do
   if [ "$uninstall" -eq 1 ]; then
-    rm -rf "$dir/skills/$s"
+    rm -rf "${dir:?}/skills/$s"
   else
     mkdir -p "$dir/skills/$s"
     cp "$here/skills/$s/SKILL.md" "$dir/skills/$s/"
